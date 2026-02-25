@@ -2,10 +2,11 @@ import os, sys
 import yaml
 import logging
 import logging.config
+from sqlalchemy import inspect
 from flask_cors import CORS
 from flask import Flask, Blueprint
 from app.api.router import router
-from app.utils.core import JSONEncoder, db, migrate
+from app.utils.core import CustomJSONProvider, db, migrate
 from app.models.user import init as user_init, User
 
 if getattr(sys, 'frozen', None):
@@ -34,8 +35,9 @@ def create_app(config_name="PRODUCTION"):
     register_web(app)
     register_api(app, router)
 
-    # 返回json格式转换
-    app.json_encoder = JSONEncoder
+    # 返回 json 格式转换（Flask 2.3+ 使用 JSON provider）
+    app.json_provider_class = CustomJSONProvider
+    app.json = app.json_provider_class(app)
 
     # 注册数据库连接
     db.app = app
@@ -51,10 +53,11 @@ def create_app(config_name="PRODUCTION"):
     logging.config.dictConfig(dict_conf)
 
     # 数据库数据初始化
-    engine = db.get_engine()
-    is_init = User.metadata.tables[User.__tablename__].exists(engine)
-    if is_init:
-        db_init()
+    with app.app_context():
+        engine = db.engine
+        has_user_table = inspect(engine).has_table(User.__tablename__)
+        if has_user_table:
+            db_init()
     return app
 
 

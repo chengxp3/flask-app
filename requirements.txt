@@ -1,7 +1,8 @@
-PyYAML==5.1
-Flask_Cors
-Flask
-python-dotenv
-Flask-SQLAlchemy
-PyJWT
-waitress
+Flask>=3.1,<4
+Flask-Cors>=5.0,<6
+Flask-SQLAlchemy>=3.1,<4
+Flask-Migrate>=4.0,<5
+PyYAML>=6.0
+PyJWT>=2.8
+python-dotenv>=1.0
+waitress>=3.0
