@@ -2,7 +2,7 @@ import datetime
 import decimal
 import uuid
 
-from flask.json import JSONEncoder as BaseJSONEncoder
+from flask.json.provider import DefaultJSONProvider
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 
@@ -10,7 +10,8 @@ from flask_migrate import Migrate
 db = SQLAlchemy()
 migrate = Migrate()
 
-class JSONEncoder(BaseJSONEncoder):
+
+class CustomJSONProvider(DefaultJSONProvider):
 
     def default(self, o):
         if isinstance(o, datetime.datetime):
@@ -23,4 +24,4 @@ class JSONEncoder(BaseJSONEncoder):
             return str(o)
         if isinstance(o, bytes):
             return o.decode("utf-8")
-        return super(JSONEncoder, self).default(o)
+        return super().default(o)
